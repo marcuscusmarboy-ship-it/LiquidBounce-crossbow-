@@ -54,12 +54,12 @@ object ModuleCrossbowStatus : ClientModule("CrossbowStatus", ModuleCategories.RE
             val fireworks = player.inventory.items.sumOf { itemStack ->
                 if (itemStack.item == Items.FIREWORK_ROCKET) itemStack.count else 0
             }
-            lines += "Ammo: \u0024arrows arrows | \u0024fireworks fireworks"
+            lines += "Ammo: $arrows arrows | $fireworks fireworks"
         }
 
         if (showDurability && stack.maxDamage > 0) {
             val remaining = stack.maxDamage - stack.damageValue
-            lines += "Durability: \u0024remaining/\u0024{stack.maxDamage}"
+            lines += "Durability: $remaining/${stack.maxDamage}"
         }
 
         lines.forEachIndexed { index, line ->
