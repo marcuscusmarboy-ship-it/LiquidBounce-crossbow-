@@ -22,7 +22,9 @@ import net.ccbluex.liquidbounce.event.events.OverlayRenderEvent
 import net.ccbluex.liquidbounce.event.handler
 import net.ccbluex.liquidbounce.features.module.ClientModule
 import net.ccbluex.liquidbounce.features.module.ModuleCategories
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.CrossbowItem
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import org.lwjgl.glfw.GLFW.GLFW_KEY_V
 
@@ -41,7 +43,7 @@ object ModuleCrossbowStatus : ClientModule(
     private val showAmmo by boolean("ShowAmmo", true)
     private val showDurability by boolean("ShowDurability", true)
 
-    private fun count(item: net.minecraft.world.item.Item): Int =
+    private fun count(player: Player, item: Item): Int =
         player.inventory.items.sumOf { stack -> if (stack.item == item) stack.count else 0 }
 
     @Suppress("unused")
@@ -57,14 +59,14 @@ object ModuleCrossbowStatus : ClientModule(
                 CrossbowItem.isCharged(crossbow) -> "Crossbow: loaded"
                 else -> "Crossbow: not loaded"
             },
-            "Rail: ${count(Items.RAIL)}",
-            "Minecart: ${count(Items.MINECART)}",
-            "Flint & steel: ${count(Items.FLINT_AND_STEEL)}"
+            "Rail: ${count(player, Items.RAIL)}",
+            "Minecart: ${count(player, Items.MINECART)}",
+            "Flint & steel: ${count(player, Items.FLINT_AND_STEEL)}"
         )
 
         if (showAmmo) {
-            val arrows = count(Items.ARROW)
-            val fireworks = count(Items.FIREWORK_ROCKET)
+            val arrows = count(player, Items.ARROW)
+            val fireworks = count(player, Items.FIREWORK_ROCKET)
             lines += "Ammo: $arrows arrows | $fireworks fireworks"
         }
 
