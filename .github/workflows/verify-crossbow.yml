@@ -1,0 +1,38 @@
+name: Verify Crossbow Module
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleCrossbowStatus.kt"
+      - ".github/workflows/verify-crossbow.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Compile LiquidBounce
+        run: ./gradlew build -x test -x detekt
+      - name: Upload built client
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquidbounce-crossbow-build
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 7
