@@ -24,42 +24,53 @@ import net.ccbluex.liquidbounce.features.module.ClientModule
 import net.ccbluex.liquidbounce.features.module.ModuleCategories
 import net.minecraft.world.item.CrossbowItem
 import net.minecraft.world.item.Items
+import org.lwjgl.glfw.GLFW.GLFW_KEY_V
 
 /**
- * Displays information about the crossbow currently held by the player.
+ * A V-toggleable crossbow setup checklist.
  *
- * This is an informational HUD only: it never changes player input, selects targets,
- * charges the weapon, or fires it.
+ * This module is informational only. It never places blocks, uses items,
+ * changes the selected hotbar slot, selects targets, or fires a weapon.
  */
-object ModuleCrossbowStatus : ClientModule("CrossbowStatus", ModuleCategories.RENDER) {
+object ModuleCrossbowStatus : ClientModule(
+    "CrossbowStatus",
+    ModuleCategories.RENDER,
+    bind = GLFW_KEY_V
+) {
 
     private val showAmmo by boolean("ShowAmmo", true)
     private val showDurability by boolean("ShowDurability", true)
 
+    private fun count(item: net.minecraft.world.item.Item): Int =
+        player.inventory.items.sumOf { stack -> if (stack.item == item) stack.count else 0 }
+
     @Suppress("unused")
     private val renderHandler = handler<OverlayRenderEvent> { event ->
         val player = mc.player ?: return@handler
-        val stack = player.mainHandItem.takeIf { it.item is CrossbowItem }
+        val crossbow = player.mainHandItem.takeIf { it.item is CrossbowItem }
             ?: player.offhandItem.takeIf { it.item is CrossbowItem }
-            ?: return@handler
 
         val lines = mutableListOf(
-            "Crossbow: " + if (CrossbowItem.isCharged(stack)) "Loaded" else "Not loaded"
+            "Crossbow setup guide [V]",
+            when {
+                crossbow == null -> "Crossbow: not in either hand"
+                CrossbowItem.isCharged(crossbow) -> "Crossbow: loaded"
+                else -> "Crossbow: not loaded"
+            },
+            "Rail: ${count(Items.RAIL)}",
+            "Minecart: ${count(Items.MINECART)}",
+            "Flint & steel: ${count(Items.FLINT_AND_STEEL)}"
         )
 
         if (showAmmo) {
-            val arrows = player.inventory.items.sumOf { itemStack ->
-                if (itemStack.item == Items.ARROW) itemStack.count else 0
-            }
-            val fireworks = player.inventory.items.sumOf { itemStack ->
-                if (itemStack.item == Items.FIREWORK_ROCKET) itemStack.count else 0
-            }
+            val arrows = count(Items.ARROW)
+            val fireworks = count(Items.FIREWORK_ROCKET)
             lines += "Ammo: $arrows arrows | $fireworks fireworks"
         }
 
-        if (showDurability && stack.maxDamage > 0) {
-            val remaining = stack.maxDamage - stack.damageValue
-            lines += "Durability: $remaining/${stack.maxDamage}"
+        if (showDurability && crossbow != null && crossbow.maxDamage > 0) {
+            val remaining = crossbow.maxDamage - crossbow.damageValue
+            lines += "Durability: $remaining/${crossbow.maxDamage}"
         }
 
         lines.forEachIndexed { index, line ->
